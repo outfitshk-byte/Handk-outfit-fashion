@@ -1,0 +1,16 @@
+export const DEFAULT_SETTINGS = {
+  companyName: "H&K Outfits",
+  currency: "PKR",
+  timezone: "Asia/Karachi",
+  taxPercent: 0,
+  defaultDiscountPercent: 0,
+  invoicePrefix: "HK",
+  nextInvoiceNumber: 10424,
+  receiptFooter: "Thank you for shopping at H&K Outfits.",
+  receiptShowLogo: true,
+  defaultReceiptStyle: "thermal",
+  lowStockThreshold: 5,
+  allowNegativeStock: false,
+  theme: "system",
+  language: "en",
+};

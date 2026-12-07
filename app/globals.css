@@ -1,0 +1,239 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f4f0e6;
+  --foreground: #14110f;
+  --surface: #fffdf8;
+  --surface-2: #ebe4d6;
+  --card: #fffdf8;
+  --border: #ddd4c4;
+  --border-strong: #c9bda8;
+  --muted: #8a8174;
+  --text-secondary: #5c564e;
+  --brand: #c81e2b;
+  --brand-hover: #a81824;
+  --brand-soft: rgba(200, 30, 43, 0.1);
+  --on-brand: #fffdf8;
+  --accent: #8a6a4f;
+  --accent-soft: rgba(138, 106, 79, 0.12);
+  --success: #1f7a4d;
+  --success-soft: rgba(31, 122, 77, 0.12);
+  --warning: #c47b16;
+  --warning-soft: rgba(196, 123, 22, 0.14);
+  --error: #c81e2b;
+  --error-soft: rgba(200, 30, 43, 0.12);
+  /* Loss / negative profit — white-ink feel without vanishing on light paper */
+  --loss: #1a1614;
+  --info: #2b5c8a;
+  --info-soft: rgba(43, 92, 138, 0.12);
+  --focus: #c81e2b;
+  --ring: rgba(200, 30, 43, 0.35);
+  --shadow: 0 10px 30px rgba(20, 17, 15, 0.06);
+  --shadow-sm: 0 1px 2px rgba(20, 17, 15, 0.05);
+  --radius: 10px;
+  --sidebar: #0b0b0b;
+  --sidebar-text: #f4f0e6;
+  --sidebar-muted: #9a9288;
+  --sidebar-active: #c81e2b;
+  --header: #fffdf8cc;
+  --ink: #0b0b0b;
+  --paper: #f4f0e6;
+}
+
+.dark {
+  --background: #0b0b0b;
+  --foreground: #f4f0e6;
+  --surface: #141414;
+  --surface-2: #1c1c1c;
+  --card: #161616;
+  --border: #2a2a2a;
+  --border-strong: #3a3a3a;
+  --muted: #8a8378;
+  --text-secondary: #b8b2a8;
+  --brand: #e23a45;
+  --brand-hover: #f14b55;
+  --brand-soft: rgba(226, 58, 69, 0.14);
+  --on-brand: #fffdf8;
+  --accent: #c4a07a;
+  --accent-soft: rgba(196, 160, 122, 0.12);
+  --success: #3dba78;
+  --success-soft: rgba(61, 186, 120, 0.14);
+  --warning: #e0a03a;
+  --warning-soft: rgba(224, 160, 58, 0.14);
+  --error: #e23a45;
+  --error-soft: rgba(226, 58, 69, 0.14);
+  --loss: #ffffff;
+  --info: #6aa4d6;
+  --info-soft: rgba(106, 164, 214, 0.14);
+  --focus: #e23a45;
+  --ring: rgba(226, 58, 69, 0.4);
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.03);
+  --sidebar: #080808;
+  --sidebar-text: #f4f0e6;
+  --sidebar-muted: #8a8378;
+  --sidebar-active: #e23a45;
+  --header: #141414cc;
+  --ink: #f4f0e6;
+  --paper: #141414;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-muted: var(--muted);
+  --color-secondary: var(--text-secondary);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-soft: var(--brand-soft);
+  --color-on-brand: var(--on-brand);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-error: var(--error);
+  --color-error-soft: var(--error-soft);
+  --color-loss: var(--loss);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-text: var(--sidebar-text);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --font-sans: var(--font-sans-body);
+  --font-display: var(--font-display);
+  --font-urdu: var(--font-urdu);
+  --radius-md: var(--radius);
+}
+
+* {
+  border-color: var(--border);
+}
+
+.ticket-line {
+  border: 2px solid #8a6a4f;
+}
+
+html,
+body {
+  background: var(--background);
+  color: var(--foreground);
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-sans-body), system-ui, sans-serif;
+  letter-spacing: -0.011em;
+}
+
+html[lang="ur"] body,
+html[dir="rtl"] body {
+  font-family: var(--font-urdu), var(--font-sans-body), system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+h1,
+h2,
+.font-display {
+  font-family: var(--font-display), var(--font-sans-body), sans-serif;
+  letter-spacing: 0.02em;
+}
+
+html[lang="ur"] h1,
+html[lang="ur"] h2,
+html[lang="ur"] .font-display {
+  font-family: var(--font-urdu), sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.stroke-accent {
+  background: linear-gradient(90deg, transparent, var(--brand) 12%, var(--brand) 88%, transparent);
+  height: 3px;
+}
+
+.card-surface {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.brand-slash {
+  position: relative;
+}
+
+.brand-slash::after {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -6px;
+  height: 4px;
+  background: var(--brand);
+  transform: rotate(-1.5deg);
+  border-radius: 2px;
+}
+
+.ticket-scroll {
+  scrollbar-gutter: stable;
+  scrollbar-width: auto;
+  scrollbar-color: var(--brand) transparent;
+}
+
+.ticket-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+
+.ticket-scroll::-webkit-scrollbar-thumb {
+  background: var(--brand);
+  border-radius: 99px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 99px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.dropdown-panel {
+  animation: dropdown-in 160ms ease-out;
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+}
+
+/* Thermal/A4 receipts print via a dedicated window (lib/print-invoice.js). */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isActiveStaff() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userDoc().status == 'active';
+    }
+
+    function isOwner() {
+      return isActiveStaff() && userDoc().role == 'owner';
+    }
+
+    match /users/{userId} {
+      allow read: if isActiveStaff() || (signedIn() && request.auth.uid == userId);
+      allow create: if isOwner()
+        || (signedIn()
+          && request.auth.uid == userId
+          && request.resource.data.role == 'owner'
+          && request.resource.data.status == 'active');
+      allow update: if isOwner()
+        || (signedIn() && request.auth.uid == userId
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['lastActiveAt', 'updatedAt']));
+      allow delete: if isOwner();
+    }
+
+    match /products/{id} {
+      allow read, write: if isActiveStaff();
+    }
+
+    match /sales/{id} {
+      allow read, write: if isActiveStaff();
+    }
+
+    match /categories/{id} {
+      allow read, write: if isActiveStaff();
+    }
+
+    match /settings/{id} {
+      allow read, write: if isActiveStaff();
+    }
+  }
+}
