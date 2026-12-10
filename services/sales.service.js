@@ -328,7 +328,8 @@ export const salesService = {
           costPrice: i.costPrice,
           quantity: i.quantity,
           discount: i.discount,
-          image: i.image || "",
+          // Do not embed product images on sales — base64 blew up Firestore + localStorage.
+          image: "",
           returnedQty: 0,
         })),
       };

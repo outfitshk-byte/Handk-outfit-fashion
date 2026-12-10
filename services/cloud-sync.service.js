@@ -157,9 +157,17 @@ export const cloudSyncService = {
             if (returnFreshnessScore(loc) > returnFreshnessScore(remote)) return loc;
             return remote;
           });
-          const sorted = [...merged].sort(
-            (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
-          );
+          const sorted = [...merged]
+            .sort(
+              (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
+            )
+            // Drop embedded product photos from sale lines — they only bloat memory/UI.
+            .map((sale) => ({
+              ...sale,
+              items: (sale.items || []).map((item) =>
+                item?.image ? { ...item, image: "" } : item
+              ),
+            }));
           if (rowsUnchanged(local, sorted, { scoreFn: returnFreshnessScore })) return;
           useDataStore.getState().setSales(sorted);
           // Debounced cleanup of double-click burst duplicates (last ~3 hours).
