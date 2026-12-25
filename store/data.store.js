@@ -321,7 +321,7 @@ export const useDataStore = create(
           refundedTotal,
           netTotal: saleNetTotal(sale, totals),
           remainingQuantity: (sale.items ?? []).reduce((sum, item) => sum + remainingQty(item), 0),
-          profit: saleRemainingProfit(sale.items),
+          profit: saleRemainingProfit(sale.items, sale),
           cashier: cashier || (sale.cashierName ? { id: sale.cashierId, name: sale.cashierName } : null),
           salesman:
             salesman ||

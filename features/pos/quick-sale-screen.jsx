@@ -151,7 +151,16 @@ export function QuickSaleScreen() {
     [step, t]
   );
 
-  useBarcodeBuffer(handleArticleScan, step === "article");
+  useBarcodeBuffer(
+    (code) => {
+      if (step === "article") {
+        handleArticleScan(code);
+        return;
+      }
+      toast.error(t("pos.scanBlockedOnPrice"));
+    },
+    step !== "salesman"
+  );
   useScanAutoSubmit(article, handleArticleScan, { minLength: 6, idleMs: 160 });
 
   const pendingRows = pending ? stockRows(pending) : [];
@@ -306,6 +315,10 @@ export function QuickSaleScreen() {
     if (!cartItems.length) {
       toast.error(t("pos.needItems"));
       return;
+    }
+    if (totalsNow.grandTotal <= 0) {
+      const ok = window.confirm(`${t("pos.confirmZeroTotal")}\n${t("pos.confirmZeroTotalBody")}`);
+      if (!ok) return;
     }
     if (!state.salesmanId) {
       toast.error(t("pos.needSalesman"));
@@ -574,6 +587,7 @@ export function QuickSaleScreen() {
                       ref={qtyRef}
                       type="number"
                       min={1}
+                      data-no-scan="true"
                       value={qty}
                       className="h-14 text-lg"
                       onChange={(event) => setQty(event.target.value)}
@@ -621,6 +635,7 @@ export function QuickSaleScreen() {
                       ref={priceRef}
                       type="number"
                       min={0}
+                      data-no-scan="true"
                       value={price}
                       className="h-14 text-lg"
                       onChange={(event) => setPrice(event.target.value)}
@@ -722,6 +737,7 @@ export function QuickSaleScreen() {
               <Input
                 type="number"
                 min={0}
+                data-no-scan="true"
                 value={billTotal ?? ""}
                 placeholder={String(totals.grandTotal || 0)}
                 onChange={(event) => useCartStore.getState().setBillTotal(event.target.value)}
@@ -754,6 +770,7 @@ export function QuickSaleScreen() {
                   <p className="mb-1 text-[11px] uppercase text-muted">{t("pos.cashReceived")}</p>
                   <Input
                     type="number"
+                    data-no-scan="true"
                     value={cashReceived}
                     onChange={(event) => useCartStore.getState().setCashReceived(event.target.value)}
                   />

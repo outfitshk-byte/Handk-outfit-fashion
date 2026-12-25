@@ -72,7 +72,7 @@ export const ROLE_PERMISSIONS = {
     canManageSettings: false,
     canManageProducts: false,
     canCreateSale: true,
-    canProcessReturn: false,
+    canProcessReturn: true,
     canDeleteSale: false,
     canViewActivity: false,
     maxDiscountPercent: 0,

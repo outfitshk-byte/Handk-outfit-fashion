@@ -35,6 +35,22 @@ export const useCartStore = create(
             variantKey(item.color, item.size) === variantKey(color, size)
         );
         if (existing) {
+          if (!existing.priceOverridden) {
+            set((state) => ({
+              items: state.items.map((item) =>
+                item.id === existing.id
+                  ? {
+                      ...item,
+                      name: product.name,
+                      articleNumber: product.articleNumber,
+                      originalPrice: product.salePrice,
+                      unitPrice: product.salePrice,
+                      costPrice: product.costPrice,
+                    }
+                  : item
+              ),
+            }));
+          }
           get().setQuantity(existing.id, existing.quantity + 1);
           return;
         }
@@ -52,6 +68,7 @@ export const useCartStore = create(
           discount: emptyDiscount(),
           stock: pick?.stock ?? product.stock,
           image: pick?.image || colorImage(product, color) || "",
+          priceOverridden: false,
         };
         void role;
         set((state) => ({ items: [...state.items, item] }));
@@ -65,10 +82,36 @@ export const useCartStore = create(
       },
 
       setUnitPrice: (lineId, unitPrice) => {
+        const nextPrice = Math.max(0, Number(unitPrice) || 0);
         set((state) => ({
           items: state.items.map((i) =>
-            i.id === lineId ? { ...i, unitPrice: Math.max(0, Number(unitPrice) || 0) } : i
+            i.id === lineId
+              ? {
+                  ...i,
+                  unitPrice: nextPrice,
+                  priceOverridden: nextPrice !== (Number(i.originalPrice) || 0),
+                }
+              : i
           ),
+        }));
+      },
+
+      syncCatalogPrices: (products) => {
+        const catalog = Array.isArray(products) ? products : [];
+        set((state) => ({
+          items: state.items.map((item) => {
+            const product = catalog.find((row) => row.id === item.productId);
+            if (!product) return item;
+            const livePrice = Math.max(0, Number(product.salePrice) || 0);
+            return {
+              ...item,
+              name: product.name,
+              articleNumber: product.articleNumber,
+              originalPrice: livePrice,
+              costPrice: product.costPrice,
+              unitPrice: item.priceOverridden ? item.unitPrice : livePrice,
+            };
+          }),
         }));
       },
 
@@ -84,7 +127,11 @@ export const useCartStore = create(
       },
 
       removeItem: (lineId) => {
-        set((state) => ({ items: state.items.filter((i) => i.id !== lineId) }));
+        set((state) => {
+          const items = state.items.filter((i) => i.id !== lineId);
+          if (items.length) return { items };
+          return { items, billTotal: "", cashReceived: "" };
+        });
       },
 
       setOrderDiscount: (orderDiscount) => set({ orderDiscount }),

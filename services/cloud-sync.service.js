@@ -11,6 +11,7 @@ import {
 } from "@/lib/firebase/cloud";
 import { CATEGORIES } from "@/mock/categories";
 import { salesService } from "@/services/sales.service";
+import { useCartStore } from "@/store/cart.store";
 import { useDataStore } from "@/store/data.store";
 import { useSettingsStore } from "@/store/settings.store";
 import { useSyncStore } from "@/store/sync.store";
@@ -140,6 +141,7 @@ export const cloudSyncService = {
           const prev = useDataStore.getState().products;
           if (rowsUnchanged(prev, rows, { fingerprint: productFingerprint })) return;
           useDataStore.getState().setProducts(rows);
+          useCartStore.getState().syncCatalogPrices(rows);
         },
         (error) => console.error("products sync", error)
       )
@@ -215,6 +217,7 @@ export const cloudSyncService = {
 
   async saveProduct(product) {
     useDataStore.getState().upsertProduct(product);
+    useCartStore.getState().syncCatalogPrices(useDataStore.getState().products);
     await upsertCloudDoc(COLLECTIONS.products, product.id, product);
     return product;
   },

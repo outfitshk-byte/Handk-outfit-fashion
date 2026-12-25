@@ -1,13 +1,13 @@
 import { uniqueId } from "@/lib/utils";
 import { applyBillTotal, cartTotals } from "@/lib/calculations";
 import { roundMoney } from "@/lib/currency";
-import { canReturnSale, refundForQuantity, remainingQty } from "@/lib/sales";
+import { canReturnSale, refundForQuantity, remainingQty, snapshotSaleItems } from "@/lib/sales";
 import { useAuthStore } from "@/store/auth.store";
 import { useDataStore } from "@/store/data.store";
 import { useSettingsStore } from "@/store/settings.store";
 import { useUiStore } from "@/store/ui.store";
 import { allocateNextInvoiceNumber, COLLECTIONS, deleteCloudDoc, upsertCloudDoc } from "@/lib/firebase/cloud";
-import { canDeleteSale } from "@/lib/permissions";
+import { canDeleteSale, canProcessReturn } from "@/lib/permissions";
 
 function pad(n) {
   return String(n).padStart(5, "0");
@@ -317,21 +317,7 @@ export const salesService = {
           ? { billTotal: roundMoney(Math.max(0, Number(billTotal))) }
           : {}),
         returns: [],
-        items: lineItems.map((i) => ({
-          productId: i.productId,
-          name: i.name,
-          articleNumber: i.articleNumber,
-          color: i.color,
-          size: i.size,
-          originalPrice: i.originalPrice ?? i.unitPrice,
-          unitPrice: i.unitPrice,
-          costPrice: i.costPrice,
-          quantity: i.quantity,
-          discount: i.discount,
-          // Do not embed product images on sales — base64 blew up Firestore + localStorage.
-          image: "",
-          returnedQty: 0,
-        })),
+        items: snapshotSaleItems(lineItems, useDataStore.getState().products),
       };
       useDataStore.getState().reduceStockForSale(sale.items);
       pushSale(sale);
@@ -401,7 +387,7 @@ export const salesService = {
         const bursts = [];
         for (const sale of cluster) {
           const t = new Date(sale.createdAt).getTime();
-          const burst = bursts.find((row) => Math.abs(row.anchor - t) <= gapMs);
+          const burst = bursts.find((row) => Math.abs(row.anchor - t) <= windowMs);
           if (burst) {
             burst.sales.push(sale);
             burst.anchor = Math.min(burst.anchor, t);
@@ -432,6 +418,9 @@ export const salesService = {
   },
 
   returnSale(saleId, lines, { reason } = {}) {
+    const actor = useAuthStore.getState().user;
+    if (!canProcessReturn(actor?.role)) return { ok: false, error: "returnForbidden" };
+
     const store = useDataStore.getState();
     const current = store.sales.find((s) => s.id === saleId);
     if (!current) return { ok: false, error: "notFound" };

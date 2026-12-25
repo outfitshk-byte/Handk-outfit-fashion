@@ -37,6 +37,7 @@ import {
   maxDiscountPercent,
 } from "@/lib/permissions";
 import {
+  applyBillTotal,
   cartTotals,
   changeDue,
   itemFinalAmount,
@@ -176,10 +177,18 @@ export function PosScreen() {
     if (completingRef.current) return;
     const state = useCartStore.getState();
     const cartItems = state.items;
-    const totalsNow = cartTotals(cartItems, state.orderDiscount, settings.taxPercent);
+    const totalsNow = applyBillTotal(
+      cartTotals(cartItems, state.orderDiscount, settings.taxPercent),
+      state.billTotal,
+      settings.taxPercent
+    );
     if (!cartItems.length) {
       toast.error(t("pos.needItems"));
       return;
+    }
+    if (totalsNow.grandTotal <= 0) {
+      const ok = window.confirm(`${t("pos.confirmZeroTotal")}\n${t("pos.confirmZeroTotalBody")}`);
+      if (!ok) return;
     }
     if (!state.salesmanId) {
       toast.error(t("pos.needSalesman"));
@@ -204,6 +213,7 @@ export function PosScreen() {
         salesmanId: state.salesmanId,
         taxPercent: settings.taxPercent,
         showOriginalPrice,
+        billTotal: state.billTotal,
       });
       useCartStore.getState().clearCart();
       useCartStore.getState().setLastCompleted(sale.id);
@@ -435,6 +445,7 @@ export function PosScreen() {
                     <p className="text-[10px] uppercase text-muted">{t("pos.sellingPrice")}</p>
                     <Input
                       type="number"
+                      data-no-scan="true"
                       value={item.unitPrice}
                       disabled={!canEditPrice(role)}
                       onChange={(e) =>
@@ -453,6 +464,7 @@ export function PosScreen() {
                     <Input
                       type="number"
                       min={1}
+                      data-no-scan="true"
                       value={item.quantity}
                       onChange={(e) =>
                         useCartStore.getState().setQuantity(item.id, e.target.value)
@@ -465,6 +477,7 @@ export function PosScreen() {
                     <Input
                       type="number"
                       min={0}
+                      data-no-scan="true"
                       max={maxDiscountPercent(role)}
                       disabled={!canApplyDiscount(role)}
                       value={item.discount.type === "percent" ? item.discount.value : 0}
@@ -515,6 +528,7 @@ export function PosScreen() {
                 <Input
                   type="number"
                   min={0}
+                  data-no-scan="true"
                   max={maxDiscountPercent(role)}
                   value={orderDiscount.type === "percent" ? orderDiscount.value : 0}
                   onChange={(e) =>
@@ -577,6 +591,7 @@ export function PosScreen() {
                   <p className="mb-1 text-[11px] uppercase text-muted">{t("pos.cashReceived")}</p>
                   <Input
                     type="number"
+                    data-no-scan="true"
                     value={cashReceived}
                     onChange={(e) => useCartStore.getState().setCashReceived(e.target.value)}
                   />

@@ -27,28 +27,44 @@ export function useBarcodeBuffer(onScan, enabled = true) {
       event?.stopPropagation?.();
     };
 
+    const protectedValue = { current: "" };
+
+    const isProtectedField = (target) =>
+      target instanceof HTMLInputElement &&
+      (target.type === "password" || target.type === "number" || target.dataset.noScan === "true");
+
+    const restoreProtectedField = (target) => {
+      if (!(target instanceof HTMLInputElement)) return;
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+      setter?.call(target, protectedValue.current);
+      target.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+
     const onKey = (event) => {
       const target = event.target;
       const isField =
         target instanceof HTMLInputElement ||
         target instanceof HTMLTextAreaElement ||
         Boolean(target?.isContentEditable);
-
-      // Never steal keys from password / non-scan fields.
-      if (
-        target instanceof HTMLInputElement &&
-        (target.type === "password" || target.type === "number" || target.dataset.noScan === "true")
-      ) {
-        return;
-      }
+      const protectedField = isProtectedField(target);
 
       const now = Date.now();
       const gap = now - last.current;
       // Human typing is slow; scanners fire keys in < ~45ms gaps.
-      if (gap > 80) buffer.current = "";
+      if (gap > 80) {
+        buffer.current = "";
+        if (protectedField) protectedValue.current = String(target.value || "");
+      }
       last.current = now;
 
       if (event.key === "Enter") {
+        if (protectedField) {
+          if (buffer.current.length >= 3 && gap <= 80) {
+            restoreProtectedField(target);
+            flush(buffer.current, event);
+          }
+          return;
+        }
         // Prefer live DOM value when focus is in an input (scanner just filled it).
         if (isField && target instanceof HTMLInputElement) {
           const live = String(target.value || "").trim();
@@ -65,6 +81,12 @@ export function useBarcodeBuffer(onScan, enabled = true) {
 
       if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
         buffer.current += event.key;
+        // USB scanners must never type a barcode into price / qty / cash fields.
+        if (protectedField && gap <= 80 && buffer.current.length >= 2) {
+          event.preventDefault();
+          event.stopPropagation();
+          restoreProtectedField(target);
+        }
       }
     };
 

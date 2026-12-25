@@ -217,6 +217,9 @@ export const en = {
     completeFailed: "Could not complete the sale. Try again.",
     confirmClear: "Clear the current ticket?",
     confirmClearBody: "All items and discounts on this ticket will be removed.",
+    confirmZeroTotal: "Complete this sale at Rs 0?",
+    confirmZeroTotalBody: "The customer will be charged nothing. Confirm only if this free / zero bill is intentional.",
+    scanBlockedOnPrice: "Scanner input cannot change price, quantity, or the bill total.",
     shortcuts: "F2 search · Enter add · Ctrl+Enter complete · Esc close",
     priceLocked: "Price is locked for this role.",
     discountLocked: "Discount limit reached.",
@@ -439,6 +442,7 @@ export const en = {
     deleteFailed: "Could not delete this sale.",
     deleted: "Sale deleted. Stock restored.",
     forbidden: "Only the owner can delete sales.",
+    returnForbidden: "You do not have permission to process returns.",
   },
   returnsPage: {
     title: "Return products",

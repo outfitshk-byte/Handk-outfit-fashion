@@ -47,7 +47,7 @@ function withTotals(sale) {
     originalTotal: saleOriginalTotal(sale.items),
     refundedTotal: saleRefundedTotal(sale),
     netTotal: saleNetTotal(sale, totals),
-    profit: saleRemainingProfit(sale.items),
+    profit: saleRemainingProfit(sale.items, sale),
   };
 }
 

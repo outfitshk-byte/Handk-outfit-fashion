@@ -79,6 +79,7 @@ export const productService = {
     const shaped = shapeProduct({ ...current, ...payload });
     const next = { ...current, ...shaped, id, updatedAt: new Date().toISOString() };
     pushProduct(next);
+    useCartStore.getState().syncCatalogPrices(useDataStore.getState().products);
     const user = useAuthStore.getState().user;
     const priceChanged = payload.salePrice !== undefined && payload.salePrice !== current.salePrice;
     useDataStore.getState().logActivity({

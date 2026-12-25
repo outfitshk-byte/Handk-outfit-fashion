@@ -217,6 +217,9 @@ export const ur = {
     completeFailed: "سیل مکمل نہیں ہو سکی۔ دوبارہ کوشش کریں۔",
     confirmClear: "موجودہ بل صاف کریں؟",
     confirmClearBody: "اس بل کی تمام اشیاء اور ڈسکاؤنٹ ہٹ جائیں گے۔",
+    confirmZeroTotal: "کیا یہ سیل Rs 0 پر مکمل کریں؟",
+    confirmZeroTotalBody: "گاہک سے کوئی رقم نہیں لی جائے گی۔ صرف تب تصدیق کریں جب صفر بل جان بوجھ کر ہو۔",
+    scanBlockedOnPrice: "اسکینر قیمت، مقدار یا بل کی رقم نہیں بدل سکتا۔",
     shortcuts: "F2 تلاش · Enter شامل · Ctrl+Enter مکمل · Esc بند",
     priceLocked: "اس رول کے لیے قیمت بند ہے۔",
     discountLocked: "ڈسکاؤنٹ کی حد پوری ہو گئی۔",
@@ -439,6 +442,7 @@ export const ur = {
     deleteFailed: "سیل حذف نہیں ہو سکی۔",
     deleted: "سیل حذف ہو گئی۔ اسٹاک بحال ہو گیا۔",
     forbidden: "صرف مالک سیل حذف کر سکتا ہے۔",
+    returnForbidden: "آپ کو ریٹرن کرنے کی اجازت نہیں۔",
   },
   returnsPage: {
     title: "ریٹرن پروڈکٹس",

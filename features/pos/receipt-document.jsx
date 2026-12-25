@@ -5,7 +5,7 @@ import { BRAND } from "@/config/brand";
 import { formatMoney } from "@/lib/currency";
 import { formatDate, formatTime } from "@/lib/format";
 import { changeDue } from "@/lib/calculations";
-import { itemOriginalPrice, itemSellingAmount, saleRefundedTotal } from "@/lib/sales";
+import { itemOriginalAmount, itemOriginalPrice, saleReceiptAmounts, saleRefundedTotal } from "@/lib/sales";
 import { useI18n } from "@/i18n/provider";
 import { useSettingsStore } from "@/store/settings.store";
 import { RECEIPT_POLICY_UR } from "@/lib/receipt-policy";
@@ -22,7 +22,8 @@ export function ReceiptDocument({ sale, style = "thermal", id = "invoice-print" 
   if (!sale) return null;
   void style;
 
-  const change = changeDue(sale.grandTotal, sale.cashReceived);
+  const receipt = saleReceiptAmounts(sale);
+  const change = changeDue(receipt.grandTotal, sale.cashReceived);
   const currency = settings.currency;
   const showOriginal = sale.showOriginalPrice === true;
   const ink = "#000000";
@@ -84,7 +85,7 @@ export function ReceiptDocument({ sale, style = "thermal", id = "invoice-print" 
           <div style={{ fontSize: 11 }}>
             {[item.articleNumber, item.color, item.size].filter(Boolean).join(" · ")}
           </div>
-          {showOriginal ? (
+          {showOriginal || itemOriginalPrice(item) !== (Number(item.unitPrice) || 0) ? (
             <div style={{ fontSize: 11 }}>
               {t("sales.originalPrice")} {formatMoney(itemOriginalPrice(item), currency)} ·{" "}
               {t("sales.sellingPrice")} {formatMoney(item.unitPrice, currency)}
@@ -92,9 +93,9 @@ export function ReceiptDocument({ sale, style = "thermal", id = "invoice-print" 
           ) : null}
           <div style={{ display: "flex", justifyContent: "space-between" }}>
             <span>
-              {item.quantity} x {formatMoney(item.unitPrice, currency)}
+              {item.quantity} x {formatMoney(itemOriginalPrice(item), currency)}
             </span>
-            <span style={{ fontWeight: 700 }}>{formatMoney(itemSellingAmount(item), currency)}</span>
+            <span style={{ fontWeight: 700 }}>{formatMoney(itemOriginalAmount(item), currency)}</span>
           </div>
           {item.returnedQty ? (
             <div style={{ fontSize: 11, fontWeight: 700 }}>
@@ -106,11 +107,11 @@ export function ReceiptDocument({ sale, style = "thermal", id = "invoice-print" 
       <div style={{ borderTop: `2px solid ${ink}`, marginTop: 4, paddingTop: 6 }}>
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 2 }}>
           <span>{t("pos.subtotal")}</span>
-          <span>{formatMoney(sale.itemsSubtotal, currency)}</span>
+          <span>{formatMoney(receipt.receiptSubtotal, currency)}</span>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 2 }}>
           <span>{t("pos.discount")}</span>
-          <span>{formatMoney(sale.totalDiscount, currency)}</span>
+          <span>{formatMoney(receipt.receiptDiscount, currency)}</span>
         </div>
         <div
           style={{
@@ -122,7 +123,7 @@ export function ReceiptDocument({ sale, style = "thermal", id = "invoice-print" 
           }}
         >
           <span>{t("pos.grandTotal")}</span>
-          <span>{formatMoney(sale.grandTotal, currency)}</span>
+          <span>{formatMoney(receipt.grandTotal, currency)}</span>
         </div>
         {saleRefundedTotal(sale) > 0 ? (
           <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700 }}>
