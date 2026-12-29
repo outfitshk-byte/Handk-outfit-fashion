@@ -312,7 +312,7 @@ export const salesService = {
         taxPercent: taxPercent ?? settings.taxPercent,
         orderDiscount,
         cashReceived: paymentMethod === "cash" ? Number(cashReceived) || 0 : 0,
-        showOriginalPrice: Boolean(showOriginalPrice),
+        showOriginalPrice: false,
         ...(billTotal !== undefined && billTotal !== null && String(billTotal).trim() !== "" && Number.isFinite(Number(billTotal))
           ? { billTotal: roundMoney(Math.max(0, Number(billTotal))) }
           : {}),

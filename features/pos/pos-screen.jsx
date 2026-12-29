@@ -73,7 +73,7 @@ export function PosScreen() {
   const [invoiceSale, setInvoiceSale] = useState(null);
   /** Kept after modal close so sidebar Print can reprint the last slip. */
   const [lastReceiptSale, setLastReceiptSale] = useState(null);
-  const [showOriginalPrice, setShowOriginalPrice] = useState(false);
+  const showOriginalPrice = false;
   const [addedId, setAddedId] = useState(null);
   const ticketScrollRef = useRef(null);
   const addedTimer = useRef(null);
@@ -624,31 +624,6 @@ export function PosScreen() {
         </div>
         <div className="shrink-0 border-t border-border bg-card">
           <div className="space-y-2 p-3">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[11px] leading-tight text-secondary">{t("pos.showOriginalPrice")}</p>
-              <div className="flex shrink-0 rounded-lg border border-border p-0.5">
-                <button
-                  type="button"
-                  className={cn(
-                    "rounded-md px-2.5 py-1 text-[11px]",
-                    !showOriginalPrice ? "bg-brand text-on-brand" : "text-muted"
-                  )}
-                  onClick={() => setShowOriginalPrice(false)}
-                >
-                  {t("common.no")}
-                </button>
-                <button
-                  type="button"
-                  className={cn(
-                    "rounded-md px-2.5 py-1 text-[11px]",
-                    showOriginalPrice ? "bg-brand text-on-brand" : "text-muted"
-                  )}
-                  onClick={() => setShowOriginalPrice(true)}
-                >
-                  {t("common.yes")}
-                </button>
-              </div>
-            </div>
             <Button className="h-11 w-full" onClick={complete} disabled={completing || !items.length}>
               {completing ? t("pos.completing") : t("pos.complete")}
             </Button>
